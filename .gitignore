@@ -1,0 +1,25 @@
+# Python cache files
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# VS Code settings
+.vscode/
+
+# Raw and processed datasets
+data/*.csv
+data/*.xlsx
+data/*.zip
+
+# Generated outputs
+figures/
+results/
+
+# Environment variables
+.env
+
+# Windows system files
+Thumbs.db
