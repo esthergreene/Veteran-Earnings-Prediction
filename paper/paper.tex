@@ -319,15 +319,139 @@ of the other models.
 \section{Exploratory Data Analysis}
 \label{sec:eda}
 
+Before training the machine learning models, I analyzed the data so I could figure out the distribution
+of civilian earnings and the relationships between the selected predictor variables and the target 
+variable. 
+
+I used Matplotlib and Seaborn to generate visualizations of the cleaned dataset. I also calculated 
+descriptive statistics for each predictor variable to identify patterns and differences in earnings 
+across military service characteristics.
+
+I conducted this analysis using all 255 records in the cleaned dataset. Because each record represents
+a group of veterans, the statistics presented in this section describe the distribution of published
+group-level median earnings rather thahn the distribution of individual veteran earnings. 
+
 \subsection{Earnings Distribution}
+
+First, I examined the overall distribution of five-year median civilian earnings to better understand
+the target variable before developing the prediction models.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{earnings_distribution.png}
+    \caption{Distribution of five-year median civilian
+    earnings across the cleaned dataset.}
+    \label{fig:earnings_distribution}
+\end{figure}
+
+So we can see in Figure~\ref{fig:earnings_distribution}, five-year median earnings ranged from \$38,090 
+to \$101,500. The mean earnings value across the 255 records was \$60,293.53, with a median of \$60,150
+and a standard deviation of \$13,356.44.
+
+The distribution appears to contain two concentrations of earnings values, with a longer tail extending
+toward higher earnings. This suggests that the dataset may contain groups that have different earnings
+characteristics. 
+
+The variation in earnings makes me want to examine the individual military service characteristics and 
+determine how effectively they can explain these differences.
 
 \subsection{Earnings by Military Occupation}
 
+I included military occupation as a predictor because the skills and experience developed during military
+service may be relevant to employment opportunities after separation.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{earnings_by_occupation.png}
+    \caption{Distribution of five-year median civilian
+    earnings by military occupation.}
+    \label{fig:earnings_occupation}
+\end{figure}
+
+Figure~\ref{fig:earnings_occupation} shows us the variation in earnings across the nine military occupation categories.
+
+I found that Communications and Intelligence Specialists had the highest mean earnings value at \$69,663.21, followed
+by Electronic Equipment Repairers at \$69,224.00. Service and Supply Handlers had the lowest mean earnings value at 
+\$51,575.42.
+
+The difference between the highest and lowest occupation-level means was around \$18,088, meaning that military occupation
+may be useful information when predicting civilian earnings. 
+
+Because the disributions overlap considerable, though, it makes me think that military occupation alone may not be sufficient
+to accurately predict earnings. 
+
 \subsection{Earnings by Pay Grade}
+
+I noticed that pay grade had a noticeable relationship with civilian earnings during my initial analysis. 
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{earnings_by_paygrade.png}
+    \caption{Distribution of five-year median civilian
+    earnings by military pay grade.}
+    \label{fig:earnings_paygrade}
+\end{figure}
+
+As shown in Figure~\ref{fig:earnings_paygrade}, the E1-E5 pay grade category had a mean earnings value of
+\$49,952.11, while the E6-E9 category had a mean earnings value of \$70,716.38.
+
+This shows a difference of \$20,764.27, with the higher pay grade category having a mean earnings value about
+41.6\% greater than the lower pay grade category.
+
+The interquartile ranges of the two categories don't overlap, meaning we have a clear separation between their 
+central earnings distributions.
+
+I think this means that pay grade may be a good informatiive predictor of civilian earnings. That being said,
+this relationship does not establish that higher military pay grades directly cause higher civilian earnings. 
 
 \subsection{Earnings by Service Branch}
 
+I also looked at differences in civilian earnings aacross the five military services branches represented in
+the dataset.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{earnings_by_branch.png}
+    \caption{Distribution of five-year median civilian
+    earnings by military service branch.}
+    \label{fig:earnings_branch}
+\end{figure}
+
+As seen in Figure~\ref{fig:earnings_branch}, the Air Force had the highest mean earnings value at \$64,910.00, 
+while the Army had the lowest at \$55,387.41.
+
+The Marine Corps, Coast Guard, and Navy had mean earnings values between these two branches.
+
+So even though differences exist between service branches, their earnings distributions overlap 
+considerably. I would take this to mean that service branch may be helpful as a predictor when
+combined with other military service characteristics rather than being used on its own. 
+
 \subsection{Earnings by Separation Cohort}
+
+The final predictor I examined during this initial analysis was separation corhort. This variable was
+included to account for potential differences in civilian earnings across different periods of military
+separation.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{earnings_by_cohort.png}
+    \caption{Distribution of five-year median civilian
+    earnings by separation cohort.}
+    \label{fig:earnings_cohort}
+\end{figure}
+
+Figure~\ref{fig:earnings_cohort} compares the earnings distributions of the three separation cohorts
+retained after data cleaning.
+
+The 2004 cohort had a mean earnings value of \$61,451.93, compared to \$59,368.02 for the 2008 cohort 
+and \$60,101.05 for the 2012 cohort.
+
+So compared to military occupation and pay grade, the differences btween separation cohorts were
+relatively small. I noticed the distributions overlap quite a bit, meaning that separation cohort
+might have a weaker individual relationship with civiliean earnings. 
+
+Even with this knowledge, I retained separation cohort as a predictor to investigate whether it
+contributes additional information when combined with the other military service characteristics.
 
 \section{Methodology}
 \label{sec:methodology}
