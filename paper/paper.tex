@@ -215,7 +215,106 @@ a prediction of an individual veteran's salary.
 
 \subsection{Data Cleaning}
 
+Before training the machine learning models, I needed to clean the original dataset to make
+sure that the records were appropriate for the prediction task. The original dataset
+contained 1,080 records and 31 variables. This includes records with unavailable earnings
+information and records representing different levels of aggregation.
+
+I first converted the target variable into a numerical format and removed records that did
+not contain valid five-year median earnings. I also used the \texttt{status\_y5\_earn}
+variable to make sure that only records with a valid earnings publication status were
+included in the analysis. 
+
+So out of the original 1,080 records, 385 did not contain available five-year median earnings,
+leaving 695 records.
+
+The dataset also contains records representing aggregated totals aacross military occupations,
+pay grades, service branches, and separation cohorts. I removed these records because I wanted
+each observation to represent a specific combination of the four selected military service
+characteristics. Including these broader aggregate records would introduce overlapping groups
+at differentt levels of aggregation.
+
+Table~\ref{tab:cleaning} summarizes the number of records
+remaining after each stage of the cleaning process.
+
+\begin{table}[t]
+    \centering
+    \caption{Number of records remaining after each
+    stage of data cleaning.}
+    \label{tab:cleaning}
+    \small
+    \begin{tabular}{lrr}
+        \toprule
+        Cleaning Stage & Removed & Remaining \\
+        \midrule
+        Original dataset & -- & 1,080 \\
+        Invalid or unavailable earnings & 385 & 695 \\
+        Aggregate service branches & 120 & 575 \\
+        Aggregate separation cohorts & 146 & 429 \\
+        Aggregate occupations & 45 & 384 \\
+        Aggregate pay grades & 129 & 255 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+After completing the cleaning process, I was left with 255 records, representing
+approximately 23.6\% of the original dataset. The cleaned dataset contains nine
+military occupation categories, two pay grade categories, five service branches,
+and three separation cohorts. 
+
+So while the original dataset included more recent separation cohorts, the remaining
+records with valid five-year earnings correspond to the 2004, 2008, and 2012 cohorts.
+
+I also checked te cleaned datset for missing values, duplicate combinations of predictor
+variables, invalid earnings values, and remaining aggregate categories. I had no such
+records remaining after cleaning. 
+
+Finally, I retained only the four selected predictor variables and the target variable.
+The resulting dattaset was saved as \texttt{veoo2p\_cleaned.csv} and used throughout
+the remainder of the project. 
+
 \subsection{Feature Encoding and Scaling}
+
+Three of the four predictor variables are categorical: military occupation, pay ggrade,
+and service branch. Since machine learning models require numerical input, these variables
+needed to be converted into an appropriate numerical representation. 
+
+I used one-hot encoding to represent the categorical variables. One-hot encoding create a 
+binary indicator for each category, which means the models can distinguish between categories
+without assigning an artificial numerical ordering to them. 
+
+For example, service branch is represented using five binary indicators corresponding to the Army, 
+Air Force, Navy, Marine Corps, and Coast Guard.
+
+Unlike the other predictor variables, separation cohort was treated like a numerical variable because 
+it represents a chronological period. I standardized this variable using the following transformation:
+
+\begin{equation}
+    z = \frac{x - \mu}{\sigma}
+    \label{eq:standardization}
+\end{equation}
+
+where $x$ is the original value, $\mu$ is the mean of the training values, and $\sigma$ is their 
+standard deviation.
+
+I think Standardization is really useful for models liike Support Vector Regression (SVR) and Ridge 
+Regression which can be sensitive to differences in feature scales. 
+
+I implemented these preprocessing transformations using Scikit-learn's \texttt{ColumnTransformer} and
+\texttt{Pipeline} classes. This let me use the categorical and numerical variables and process them
+differently while also maintaining a consistent preprocessing framework across the machine learning
+models. 
+
+Something I want to note is that during preprocessing it was important to prevent data leakage. Rather
+than fitting the encoding and scaling transformation to the entire dataset before splitting it, I 
+included these transformations within the model pipelines. This makes it so that the preprocessing
+parameters were learned from the corresponding training data and then applied to the validation or
+testing data.
+
+For SVR, I also standardized the target variable during training using Scikit-learn's
+\texttt{TransformedTargetRegressor}. Predictions were automatically transformed back into their 
+original dollar amounts before evaluation, meaning we can compare the results directly with those 
+of the other models.
 
 \section{Exploratory Data Analysis}
 \label{sec:eda}
