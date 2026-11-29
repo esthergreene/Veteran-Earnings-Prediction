@@ -370,20 +370,49 @@ def tune_models(x_train, y_train):
 
 
 def main():
+    """
+    Runs the model training pipeline by conducting
+    cross-validation, hyperparameter optimization,
+    and baseline regression evaluation.
+
+    Saves evaluation metrics and optimized model
+    parameters for subsequent analysis.
+    """
 
     RESULTS_DIR.mkdir(exist_ok=True)
     x, y = load_data()
-    x_train, x_test, y_train, y_test = split_data(x, y)
-    results, best_models = tune_models(x_train, y_train)
-    results = results.sort_values(by="Mean MAE", ascending=True)
+    x_train, x_test, y_train, y_test, = split_data(x, y)
+
+    # cross validation stuff
+    cv_results = cross_validate_models(x_train, y_train)
+    cv_results = cv_results.sort_values(by="Mean MAE", ascending=True)
+
+    print("\nCROSS VALIDATION RESULTS")
+    print("-" * 90)
+    print(cv_results.round(4).to_string(index=False))
+
+    cv_results.to_csv(RESULTS_DIR / "cross_validation_results.csv", index=False)
+
+    # optimize hyperparameter
+    tuning_results, best_models = tune_models(x_train, y_train)
+    tuning_results = tuning_results.sort_values(by="Mean MAE", ascending=True)
 
     print("\nHYPERPARAMETER TUNING RESULTS")
     print("-" * 90)
-    print(results.drop(columns=["Best Parameters"]).round(4).to_string(index=False))
+    print(tuning_results.drop(columns=["Best Parameters"]).round(4).to_string(index=False))
 
-    results.to_csv(RESULTS_DIR / "hyperparameter_tuning_results.csv", index=False)
+    tuning_results.to_csv(RESULTS_DIR / "hyperparameter_tuning_results.csv", index=False)
+    baseline_results = train_models(x_train, x_test, y_train, y_test)
+    baseline_results = baseline_results[baseline_results["Model"].isin(["Dummy Regressor", "Linear Regression"])]
+    baseline_results = baseline_results[["Model", "MAE", "RMSE", "R2"]]
 
-    print("\nHyperparameter tuning complete.")
+    print("\nBASELINE REGRESSION RESULTS")
+    print("-" * 90)
+    print(baseline_results.round(4).to_string(index=False))
+
+    baseline_results.to_csv(RESULTS_DIR / "baseline_results.csv", index=False)
+
+    print("\nModel training complete.")
 
 if __name__ == "__main__":
     main()
