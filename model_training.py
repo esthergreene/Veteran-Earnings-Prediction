@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 from pathlib import Path
-from sklearn.model_selection import (train_test_split, KFold, cross_validate)
+from sklearn.model_selection import (train_test_split, KFold, cross_validate, GridSearchCV)
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
@@ -128,6 +128,62 @@ def create_models():
 
     return models
 
+def create_parameter_grids():
+    """
+    Defines the hyperparameter search spaces for
+    regression models requiring optimization.
+
+    Returns:
+        dict: Model names and corresponding
+            hyperparameter search grids.
+    """
+
+    parameter_grids = {
+        "Ridge Regression": {
+            "model__alpha": [0.01, 0.1, 1, 10, 100]
+        },
+
+        "Decision Tree": {
+            "model__max_depth": [3, 5, 10, None],
+            "model__min_samples_split": [2, 5, 10],
+            "model__min_samples_leaf": [1, 2, 4]
+        },
+
+        "Support Vector Regression": [
+            {
+                "model__regressor__kernel": ["rbf"],
+                "model__regressor__C": [0.1, 1, 10, 100],
+                "model__regressor__gamma": [
+                    "scale", 0.01, 0.1, 1
+                ],
+                "model__regressor__epsilon": [
+                    0.01, 0.1, 0.2
+                ]
+            },
+            {
+                "model__regressor__kernel": ["linear"],
+                "model__regressor__C": [0.1, 1, 10, 100],
+                "model__regressor__epsilon": [
+                    0.01, 0.1, 0.2
+                ]
+            }
+        ],
+
+        "Random Forest": {
+            "model__n_estimators": [50, 100, 200],
+            "model__max_depth": [5, 10, None],
+            "model__min_samples_leaf": [1, 2, 4],
+            "model__max_features": [1.0, "sqrt"]
+        },
+
+        "AdaBoost": {
+            "model__n_estimators": [50, 100, 200],
+            "model__learning_rate": [0.01, 0.1, 0.5, 1]
+        }
+    }
+
+    return parameter_grids
+
 def evaluate_model(y_test, predictions):
     """
     Calculates regression performance metrics by
@@ -234,26 +290,100 @@ def  cross_validate_models(x_train, y_train):
 
     return pd.DataFrame(results)
 
+def tune_models(x_train, y_train):
+    """
+    Optimizes regression model hyperparameters using
+    grid search and five-fold cross-validation.
+
+    Args:
+        x_train (pd.DataFrame): Training features.
+        y_train (pd.Series): Training targets.
+
+    Returns:
+        tuple: Hyperparameter tuning results and a
+            dictionary of optimized model pipelines.
+    """
+
+    models = create_models()
+    parameter_grids = create_parameter_grids()
+    results = []
+    best_models = {}
+    cv = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    scoring = {"MAE": "neg_mean_absolute_error", "RMSE": "neg_root_mean_squared_error", "R2": "r2"}
+
+    for name, parameters in parameter_grids.items():
+        print(f"TUNING: {name}")
+        print("-" * 50)
+        pipeline = Pipeline([("preprocessor", create_preprocessor()), ("model", models[name])])
+        grid_search = GridSearchCV(
+            estimator=pipeline,
+            param_grid=parameters,
+            scoring=scoring,
+            refit="MAE",
+            cv=cv,
+            n_jobs=-1,
+            verbose=1,
+            error_score="raise"
+        )
+
+        # search hyperparameters
+        grid_search.fit(x_train, y_train)
+
+        # best config
+        best_index = grid_search.best_index_
+        best_scores = grid_search.cv_results_
+        metrics = {
+            "Model": name,
+
+            "Mean MAE":
+                -best_scores["mean_test_MAE"][best_index],
+
+            "MAE Std":
+                best_scores["std_test_MAE"][best_index],
+
+            "Mean RMSE":
+                -best_scores["mean_test_RMSE"][best_index],
+
+            "RMSE Std":
+                best_scores["std_test_RMSE"][best_index],
+
+            "Mean R2":
+                best_scores["mean_test_R2"][best_index],
+
+            "R2 Std":
+                best_scores["std_test_R2"][best_index],
+
+            "Best Parameters": str(grid_search.best_params_)
+        }
+
+        results.append(metrics)
+        best_models[name] = grid_search.best_estimator_
+
+        print("\nBest parameters:")
+        print(grid_search.best_params_)
+        print(f"Mean MAE: ${metrics['Mean MAE']:,.2f}")
+        print(f"Mean RMSE: ${metrics['Mean RMSE']:,.2f}")
+        print(f"Mean R2: {metrics['Mean R2']:.4f}")
+
+    return pd.DataFrame(results), best_models
+
+
+
 def main():
-    """
-    Loads the cleaned dataset, creates training and
-    testing subsets, and evaluates regression models
-    using cross-validation on the training data.
-    """
 
     RESULTS_DIR.mkdir(exist_ok=True)
     x, y = load_data()
     x_train, x_test, y_train, y_test = split_data(x, y)
-    results = cross_validate_models(x_train, y_train)
+    results, best_models = tune_models(x_train, y_train)
     results = results.sort_values(by="Mean MAE", ascending=True)
 
-    print("\nCROSS-VALIDATION RESULTS")
+    print("\nHYPERPARAMETER TUNING RESULTS")
     print("-" * 90)
-    print(results.round(4).to_string(index=False))
+    print(results.drop(columns=["Best Parameters"]).round(4).to_string(index=False))
 
-    results.to_csv(RESULTS_DIR / "cross_validation_results.csv", index=False)
+    results.to_csv(RESULTS_DIR / "hyperparameter_tuning_results.csv", index=False)
 
-    print("\nModel cross validation complete.")
+    print("\nHyperparameter tuning complete.")
 
 if __name__ == "__main__":
     main()
