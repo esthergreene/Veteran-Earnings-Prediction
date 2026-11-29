@@ -19,3 +19,17 @@ data/*.zip
 
 # Windows system files
 Thumbs.db
+
+# LaTeX generated files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.synctex.gz(busy)
+paper/*.toc
+paper/*.lof
+paper/*.lot

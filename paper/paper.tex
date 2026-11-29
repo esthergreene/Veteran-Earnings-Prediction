@@ -1,7 +1,7 @@
 \documentclass[sigconf, nonacm]{acmart}
 
 \usepackage{subcaption}
-\graphicspath{{figures/}}
+\graphicspath{{../figures/}{figures/}}
 
 \begin{document}
 
@@ -54,12 +54,12 @@ Bureau. It is important to note that this dataset contains
 aggregated data, so the predictions made throughout this project
 represent groups of veterans rather than individual veterans.
 
-I implement and compare multiple of the machine learning methods
+I implement and compare several of the machine learning methods
 covered throughout our semester, including Linear Regression, Ridge
-Regression, Decision Tree Regresion, Support Vector Regresssion, and 
-AdaBoost Regression. I also used a Dummy Regressor as a baseline to
-determine whether the other models provide meaningful improvements in
-prediction accuracy. 
+Regression, Decision Tree Regression, Support Vector Regression,
+Random Forest Regression, and AdaBoost Regression. I also used a
+Dummy Regressor as a baseline to determine whether the other models
+provide meaningful improvements in prediction accuracy.
 
 On top of comparing the performance of these models, I also explore how
 hyperparameter tuning, feature selection, and different evaluation 
@@ -78,8 +78,137 @@ in the accompanying project repository,\footnote{\url{https://github.com/estherg
 \label{sec:dataset}
 
 \subsection{Data Source}
+\label{sec:data-source}
+
+The dataset I used in this project comes from the U.S. Census Bureau's 
+Veteran Emlpoyment Outcomes (VEO) Version 2.0 data product, released in
+January 2025. The VEO dataset was developed through a collaboration between
+the Census Bureau (CB), the Department of Defense (DOD), and state agencies
+to organize information about the employment and earnings outcomes of military
+veterans~\cite{hahn2025veo}.
+
+Version 2.0 covers around 2.8 million enlisted veterans who were honorably
+discharged between 2002 and 2021. The data includes veterans from five military
+service branches: the Army, Air Force, Navy, Marine Corps, and Coast Guard
+(this would exclude the newly instated Space Force). Commissioned officers
+and Warrant officers are not included in the dataset, only enlisted.
+
+The CB generates these statistics by linking military administrative records
+with civilian employment and earnings records. Earnings are report at the 25th,
+50th, and 75th percentiles one, five, and ten years after separation from 
+military service. All earnings in Version 2.0 are adjusted for inflation and
+reported in 2022 dollars~\cite{census2025notices}.
+
+The reported earnings statistics are also subject to certain employment requirements. 
+Veterans must have worked during the least three quarters of the reference calendar
+year and earned at least the annual equivalent of full-time employment at the
+federal minimum wage. Therefore, the earnings statistics do not necessarily
+represent the whole verteran population. Keep this in mind. 
+
+The VEO data product has tables that aggregate employment and earnings outcomes
+according to different veteran and employment characteristics. For this project,
+I slected the VEOO2P table, which reports outcomes by two-digit DOD occupation
+code, pay grade, service branch, and four-year separation cohort~\cite{census2025veo}.
+
+I chose this table because it lets me consider several military service characteristics 
+together rahter than analyzing each characteristic independently. The original CSV file,
+\texttt{veoo2p.csv}, contains 1,080 records and 31 variables. 
+
+When looking at this, we need to distinguish the records in this dataset from individual
+veteran records. Each record represents aggreagted empoyment and earnings satistics for
+an entire group of veterans. Also, the CB uses differential rivacy techniques to protect
+individual confidentiality. So, the published earnings percentiles are estimates. They
+are from protected earnings distributions rather than exact percentiles calculated 
+directly from publicly available individual records~\cite{hahn2025veo}. In short, 
+I made this project keep individual privacy concerns safe, and focus instead on
+groups of veterans.
 
 \subsection{Feature and Target Variables}
+\label{sec:variables}
+
+Of the 31 variables available in the original dataset, I chose four predictor variables
+and one target variable. These variables are described in Table~\ref{tab:variables}.
+
+\begin{table}[t]
+    \centering
+    \caption{Selected predictor and target variables.}
+    \label{tab:variables}
+    \small
+    \begin{tabular}{lll}
+        \toprule
+        Variable & Description & Role \\
+        \midrule
+        \texttt{dod\_occ\_code} & Military occupation & Feature \\
+        \texttt{paygrade} & Pay grade & Feature \\
+        \texttt{svc} & Service branch & Feature \\
+        \texttt{cohort} & Separation cohort & Feature \\
+        \texttt{y5\_p50\_earnings} & Median earnings & Target \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Military occupation is represented using the two-digit DOD occupational classification. 
+This classification groups military occupations into broader categories that can be 
+compared over different service branches. The nine detailed occupation categories used
+in this project are shown in Table~\ref{tab:occupations}.
+
+\begin{table}[t]
+    \centering
+    \caption{Military occupation categories used in this
+    project. Category names are shortened for readability.}
+    \label{tab:occupations}
+    \small
+    \begin{tabular}{lp{0.72\columnwidth}}
+        \toprule
+        Code & Occupation Category \\
+        \midrule
+        10X & Infantry, Gun Crews, Seamanship, or Unknown \\
+        11X & Electronic Equipment Repair \\
+        12X & Communications and Intelligence \\
+        13X & Health Care \\
+        14X & Other Allied Professions \\
+        15X & Functional Support and Administration \\
+        16X & Electrical and Mechanical Equipment Repair \\
+        17X & Craftsworkers \\
+        18X & Service and Supply \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Pay grade represent the military pay grade of a veteran at the time of seperation from 
+the military. In the VEOO2P table, pay grades are grouped into two detailed categories:
+E1-E5 and E6-E9. These categories let me explore whether ranked achieved during 
+military service is associated with civilian earnings. 
+
+Service branch identifies which of the five military branches a veteran served in before
+separation. While I admit different service branches may have similar occupations, the
+nature of military service and occupational experience may differ between branches.
+Including this variable allows the models to check for potential differences in earnings
+outcomes across all five service branches. 
+
+Separation cohort represent the four-year period during which a vertan separated from 
+military service. For example, a cohort value of 2004 represents veterans who separated
+between 2004 and 2007. Including this variable lets me see whether civilian earnings 
+outcomes vary across different separation periods. 
+
+The target variable, \texttt{y5\_p50\_earnings}, represents the 50th percentile of annual
+civilian earnings in the fifth calendar year following military separation. I chose the 
+five-year otcome because I wanted to see earnings beyond the immediate transition from 
+military service to civilian employment, since earnings may vary with more time spent in 
+the civilian sector. 
+
+Since the target variable is numerical and continuous, I tried to appraoch the project as
+a supervised regression problem rather than a classifcation problem.
+
+Other variables in the original dataset describe employment counts, additional earnings
+percentiles, earnings at other years following separation, aggregation levels, and data 
+availability. I chose not to use these variabes as predictors. I exclude post-service
+employment and earnings ouutomces because the objective of my project is to make preedictions
+using military service characteristics rather than information obtained after separation.
+
+Each preditiction represents the estimated median annual earnings of a group defined by its
+military occupation, pay grade, service branch, and separation cohort. It doesn't represent 
+a prediction of an individual veteran's salary.
 
 \section{Data Preprocessing}
 \label{sec:preprocessing}
