@@ -1,0 +1,172 @@
+\documentclass[sigconf, nonacm]{acmart}
+
+\usepackage{subcaption}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Predicting Civilian Earnings of U.S. Military Veterans Using Machine Learning}
+
+\author{esther greene}
+\affiliation{%
+  \institution{University of Southern Maine}
+  \city{Portland}
+  \state{Maine}
+  \country{USA}}
+\email{esther.greene@maine.edu}
+
+\begin{abstract}
+
+% Abstract
+
+\end{abstract}
+
+\keywords{machine learning, regression, military veterans,
+civilian earnings, support vector regression, random forest,
+feature selection}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+
+Transition from military service to civilian employment can 
+be a significant change for many veterans. During their time
+in the military, service members develop different skills and
+levels of experience depending on their occupation, pay grade,
+and service branch. How these characteristics relate to civilian 
+earnings after leaving the military is not always clear.
+
+The purpose of this project is to explore whether machine 
+learning can be used to predict civilian earnings based on 
+military service characteristics. To be specific, this
+project addresses the following research question:
+
+\begin{quote}
+How accurately can we predict median civilian earnings five
+years after military separation based on military occupation,
+pay grade, service branch, and separation cohort?
+\end{quote}
+
+To investigate this question, I use the Veteran Employment
+Outcomes (VEO) Version 2.0 dataset provided by the U.S. Census
+Bureau. It is important to note that this dataset contains
+aggregated data, so the predictions made throughout this project
+represent groups of veterans rather than individual veterans.
+
+I implement and compare multiple of the machine learning methods
+covered throughout our semester, including Linear Regression, Ridge
+Regression, Decision Tree Regresion, Support Vector Regresssion, and 
+AdaBoost Regression. I also used a Dummy Regressor as a baseline to
+determine whether the other models provide meaningful improvements in
+prediction accuracy. 
+
+On top of comparing the performance of these models, I also explore how
+hyperparameter tuning, feature selection, and different evaluation 
+strategies affect their predictive performance. I also dig deep into 
+which military service characteristics contribute most to the predictions.
+
+Two evaluation strategiies are used throughout my project: a random held-out
+evaluation and a temporal evaluation. The idea of using both strategies is to
+see not only how well the models perform on unseen records, but also how well
+they generalize to a later separation cohort. 
+
+The source code, datasets, experimental results, and visualizations are available
+in the accompanying project repository,\footnote{\url{https://github.com/esthergreene/Veteran-Earnings-Prediction}}
+
+\section{Dataset}
+\label{sec:dataset}
+
+\subsection{Data Source}
+
+\subsection{Feature and Target Variables}
+
+\section{Data Preprocessing}
+\label{sec:preprocessing}
+
+\subsection{Data Cleaning}
+
+\subsection{Feature Encoding and Scaling}
+
+\section{Exploratory Data Analysis}
+\label{sec:eda}
+
+\subsection{Earnings Distribution}
+
+\subsection{Earnings by Military Occupation}
+
+\subsection{Earnings by Pay Grade}
+
+\subsection{Earnings by Service Branch}
+
+\subsection{Earnings by Separation Cohort}
+
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Baseline Model}
+
+\subsection{Linear Regression}
+
+\subsection{Ridge Regression}
+
+\subsection{Decision Tree Regression}
+
+\subsection{Support Vector Regression}
+
+\subsection{Random Forest Regression}
+
+\subsection{AdaBoost Regression}
+
+\subsection{Evaluation Metrics}
+
+\subsection{Experimental Design}
+
+\section{Model Optimization}
+\label{sec:optimization}
+
+\subsection{Cross-Validation}
+
+\subsection{Hyperparameter Tuning}
+
+\section{Feature Analysis}
+\label{sec:features}
+
+\subsection{Permutation Importance}
+
+\subsection{Feature Subset Analysis}
+
+\section{Evaluation Results}
+\label{sec:results}
+
+
+\subsection{Random Held-Out Evaluation}
+
+\subsection{Temporal Evaluation}
+
+\subsection{Model Comparison}
+
+\section{Results Analysis}
+\label{sec:analysis}
+
+\subsection{Actual versus Predicted Earnings}
+
+\subsection{Residual Analysis}
+
+\subsection{Interpretation of Results}
+
+\section{Limitations}
+\label{sec:limitations}
+
+\section{Future Work}
+\label{sec:future}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\section*{AI Assistance Disclosure}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
