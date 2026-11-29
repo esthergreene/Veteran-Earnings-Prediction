@@ -81,7 +81,7 @@ I also implemented five-fold cross-validation, GridSearchCV, permutation importa
 
 ## Final Results
 
-| Evaluation | Best Model | MAE | RMSE | R² |
+| Evaluation | Best Model | MAE | RMSE | R^2 |
 |---|---|---:|---:|---:|
 | Random | Support Vector Regression | $2,331.66 | $3,068.37 | 0.9395 |
 | Temporal | Random Forest | $3,641.24 | $4,638.79 | 0.8440 |
