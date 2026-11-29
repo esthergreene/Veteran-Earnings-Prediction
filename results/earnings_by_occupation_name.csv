@@ -1,0 +1,10 @@
+occupation_name,count,mean,median,std,min,max
+Communications and Intelligence,28,69663.21,70605.0,17555.24,44080.0,101500.0
+Craftsworkers,30,57548.33,58030.0,9185.3,40440.0,72350.0
+Electrical and Mechanical Repair,30,60841.0,59180.0,11804.2,42930.0,80980.0
+Electronic Equipment Repair,30,69224.0,68585.0,12875.29,43850.0,86810.0
+Health Care,23,54573.48,50810.0,8900.23,42580.0,66610.0
+Infantry and Seamanship,30,58554.33,60725.0,12179.06,39550.0,81280.0
+Other Allied Professions,30,60743.0,61140.0,12888.88,38990.0,84420.0
+Service and Supply,24,51575.42,49790.0,9690.44,38090.0,69160.0
+Support and Administration,30,57465.33,54400.0,12697.15,39080.0,78270.0

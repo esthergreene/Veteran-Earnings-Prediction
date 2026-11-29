@@ -1,0 +1,8 @@
+Model,Validation MAE,Validation RMSE,Validation R2,Best Parameters
+Random Forest,3641.508139534883,4645.461889381687,0.8906861127543146,"{'model__max_depth': None, 'model__max_features': 'sqrt', 'model__min_samples_leaf': 1, 'model__n_estimators': 200}"
+Decision Tree,3727.5581395348836,4737.104772739039,0.8863306135492536,"{'model__max_depth': None, 'model__min_samples_leaf': 1, 'model__min_samples_split': 2}"
+AdaBoost,4429.4441023478,5688.4879195118165,0.8360878241290499,"{'model__learning_rate': 0.1, 'model__n_estimators': 200}"
+Support Vector Regression,4675.014003043861,5942.686721689803,0.821111176507189,"{'model__regressor__C': 100, 'model__regressor__epsilon': 0.2, 'model__regressor__gamma': 0.01, 'model__regressor__kernel': 'rbf'}"
+Ridge Regression,4804.373336180408,6066.162160530645,0.8136001465648287,{'model__alpha': 0.1}
+Linear Regression,4804.538711255693,6078.4116739927695,0.8128465851478878,{}
+Dummy Regressor,12243.274026337911,14204.179344366154,-0.021997490630453642,{}

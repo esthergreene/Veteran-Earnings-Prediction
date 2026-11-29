@@ -14,10 +14,6 @@ data/*.csv
 data/*.xlsx
 data/*.zip
 
-# Generated outputs
-figures/
-results/
-
 # Environment variables
 .env
 

@@ -1,0 +1,5 @@
+Feature,Feature Label,Mean Importance,Importance Std
+paygrade,Pay Grade,8581.276968160046,698.3809102127858
+dod_occ_code,Military Occupation,4494.601603010311,682.6265398299586
+svc,Service Branch,3008.1097464417317,477.9219765283331
+cohort,Separation Cohort,790.7604812652188,128.0384199014651
