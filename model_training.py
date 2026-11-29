@@ -1,12 +1,16 @@
 import pandas as pd
 import numpy as np
 from pathlib import Path
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import (train_test_split, KFold, cross_validate)
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.dummy import DummyRegressor
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.svm import SVR
+from sklearn.ensemble import RandomForestRegressor, AdaBoostRegressor
+from sklearn.compose import TransformedTargetRegressor
 from sklearn.metrics import (mean_absolute_error, mean_squared_error, r2_score)
 
 # The "javadoc" comments above each def 
@@ -84,14 +88,43 @@ def create_preprocessor():
 
 def create_models():
     """
-    Initializes the baseline regression models used
-    to establish initial predictive performance.
+    Initializes the regression models used to predict
+    civilian earnings and compare predictive performance.
 
     Returns:
         dict: Model names and regression estimators.
     """
 
-    models = {"Dummy Regressor": DummyRegressor(strategy="mean"), "Linear Regression": LinearRegression()}
+    models = {
+        "Dummy Regressor": DummyRegressor(
+            strategy="mean"
+        ),
+
+        "Linear Regression": LinearRegression(),
+
+        "Ridge Regression": Ridge(
+            alpha=1.0
+        ),
+
+        "Decision Tree": DecisionTreeRegressor(
+            random_state=RANDOM_STATE
+        ),
+
+        "Support Vector Regression": TransformedTargetRegressor(
+            regressor=SVR(kernel="rbf"),
+            transformer=StandardScaler()
+        ),
+
+        "Random Forest": RandomForestRegressor(
+            n_estimators=100,
+            random_state=RANDOM_STATE
+        ),
+
+        "AdaBoost": AdaBoostRegressor(
+            n_estimators=50,
+            random_state=RANDOM_STATE
+        )
+    }
 
     return models
 
@@ -158,26 +191,69 @@ def train_models(x_train, x_test, y_train, y_test):
 
     return pd.DataFrame(results)
 
+def  cross_validate_models(x_train, y_train):
+    """
+    Evaluates regression models using five-fold
+    cross-validation on the training dataset.
+
+    Args:
+        x_train (pd.DataFrame): Training features.
+        y_train (pd.Series): Training targets.
+
+    Returns:
+        pd.DataFrame: Average cross-validation metrics
+            and their standard deviations.
+    """
+
+    models = create_models()
+    results = []
+    cv = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    scoring = {"MAE": "neg_mean_absolute_error", "RMSE": "neg_root_mean_squared_error", "R2": "r2"}
+
+    for name, model in models.items():
+        print(f"\nCROSS VALIDATING: {name}")
+        print("-" * 50)
+
+        pipeline = Pipeline([("preprocessor", create_preprocessor()), ("model", model)])
+        scores = cross_validate(pipeline, x_train, y_train, cv=cv, scoring=scoring, error_score="raise")
+        metrics = {
+            "Model": name,
+            "Mean MAE": -scores["test_MAE"].mean(),
+            "MAE Std": scores["test_MAE"].std(),
+            "Mean RMSE": -scores["test_RMSE"].mean(),
+            "RMSE Std": scores["test_RMSE"].std(),
+            "Mean R2": scores["test_R2"].mean(),
+            "R2 Std": scores["test_R2"].std()
+        }
+
+        results.append(metrics)
+
+        print(f"Mean MAE: ${metrics['Mean MAE']:,.2f}")
+        print(f"Mean RMSE: ${metrics['Mean RMSE']:,.2f}")
+        print(f"Mean R2: {metrics['Mean R2']:.4f}")
+
+    return pd.DataFrame(results)
+
 def main():
     """
-    Runs the baseline model training and evaluation
-    process and saves the performance results.
+    Loads the cleaned dataset, creates training and
+    testing subsets, and evaluates regression models
+    using cross-validation on the training data.
     """
 
     RESULTS_DIR.mkdir(exist_ok=True)
-
     x, y = load_data()
     x_train, x_test, y_train, y_test = split_data(x, y)
-    results = train_models(x_train, x_test, y_train, y_test)
-    results = results[["Model", "MAE", "RMSE", "R2"]]
+    results = cross_validate_models(x_train, y_train)
+    results = results.sort_values(by="Mean MAE", ascending=True)
 
-    print("\nBASELINE MODEL RESULTS")
-    print("-" * 60)
+    print("\nCROSS-VALIDATION RESULTS")
+    print("-" * 90)
     print(results.round(4).to_string(index=False))
 
-    results.to_csv(RESULTS_DIR / "baseline_results.csv", index=False)
+    results.to_csv(RESULTS_DIR / "cross_validation_results.csv", index=False)
 
-    print("\nBaseline model training complete.")
+    print("\nModel cross validation complete.")
 
 if __name__ == "__main__":
     main()
