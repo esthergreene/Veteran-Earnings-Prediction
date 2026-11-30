@@ -456,23 +456,265 @@ contributes additional information when combined with the other military service
 \section{Methodology}
 \label{sec:methodology}
 
+I made the predicion task a supervised machine learning regression problem because the target variable,
+five-year median civilian earnings, is continuous. 
+
+I chose six regression algorithms and one baseline model to see how different machine learning approaches
+perform on the same prediction task. These models represent several approaches to regression, including
+linear modeling, regularization, decision trees, kernel-based learning, and ensemble learning. 
+
+All the models I implemented are in Python using Scikit-learn. Each model recieved the same four predictor
+variables and were evaluated using consistent performance metrics and experimental procedures. 
+
 \subsection{Baseline Model}
+
+Before I evaluated more complex machine learning algortihms, I made a baseline using Scikit-learn's 
+\texttt{DummyRegressor} with the mean prediction strategy. 
+
+This Dummy model predicts the mean target value calculated from the training dataset, regardless of 
+the predictor variables provided.
+
+\begin{equation}
+    \hat{y} = \frac{1}{n}\sum_{i=1}^{n}y_i
+\end{equation}
+
+where $n$ is the number of training observations and $y_i$ represents the target value of observation $i$.
+
+I chose to use this baseline to determine whether the machine learning models could provide more accurate
+predictions than simply predicting the average earnings value. A useful regression model should demonstrate
+improved performance compared to this baseline. 
 
 \subsection{Linear Regression}
 
+I chose Linear Regression because it's a relatively simple and interpretable approach
+to predicting civilian earnings. The model assumes that the predicted target value can
+be represented as a linear combination of the input features. 
+
+\begin{equation}
+    \hat{y}_i = \beta_0 +
+    \sum_{j=1}^{p}\beta_j x_{ij}
+\end{equation}
+
+where $\beta_0$ is the intercept, $\beta_j$ represents the coefficient associated with
+feature $j$, and $p$ is the number of features after preprocessing.
+
+The model estimates its coefficients by minimizing the residual sum of squares:
+
+\begin{equation}
+    RSS = \sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+\end{equation}
+
+Linear Regression lets us see a useful starting point in determining whether the relationships
+between military servvice characteristics and civilian earnings can be represented well using
+a linear model.
+
+The thing is, it may struggle to capture nonlinear relationships or interactions between predictor
+variables that are not explicitly included in the model. 
+
 \subsection{Ridge Regression}
+
+Ridge Regression lets me extend Linear Regression by introducing L2 regularization. Regularization
+adds a penalty to the objective function to discourage excessibely large model coefficients. 
+
+The Ridge Regression objective function is defined as:
+
+\begin{equation}
+    J(\boldsymbol{\beta}) =
+    \sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+    + \alpha\sum_{j=1}^{p}\beta_j^2
+\end{equation}
+
+where $\alpha$ controls the strength of the regularization penalty.
+
+Larger values of $\alpha$ mean a stronger penalty on the coefficients, while smaller values let the model to behave 
+more like Linear Regression.
+
+I included Ridge Regression because the cleaned dataset has a small number of observations. Regularization may help 
+reduce overfitting and improve the model's ability to generalize to unseen records.
+
+I looked at the regularization strength during the hyperparameter tuning stage of the project.
 
 \subsection{Decision Tree Regression}
 
+Decision Tree Regression (DTR) predicts continuous target values by recursively dividing the feature space into
+smaller regions based on predictor variables. 
+
+At each internal node, DRT selects a split that reduces the squared error withing the resulting groups. We see
+this process continue until a stopping condition is reaached. 
+
+The prediction associated with a terminal leaf is the mean target value of the training observations within that leaf:
+
+\begin{equation}
+    \hat{y}_{R} =
+    \frac{1}{|R|}\sum_{i \in R}y_i
+\end{equation}
+
+where $R$ represents the set of training observations assigned to a particular terminal leaf.
+
+Our relationship between military occupation and civilian earnings may differ depending on the pay
+grade or service branch of a veteran group. 
+
+The decision tree tough can be easily overfitted, especially when its allowed to grow without restrictions. 
+Parameters controlling tree depth, minimum smaples required for splitting, and minimum samples per leaf
+is something I looked at during hyperparameter tuning.
+
 \subsection{Support Vector Regression}
+
+Support Vector Regression (SVR) is like Support Vector Macahines but it includes continuous prediction tasks.
+
+So instead of minimizing every prediction error directly, SVR lets us use an epsilon-insensitive loss function: 
+
+\begin{equation}
+    L_{\epsilon}(y,\hat{y}) =
+    \max(0, |y-\hat{y}|-\epsilon)
+\end{equation}
+
+This means that prediction errors that fall within a distance of $\epsilon$ from the actual target value are not
+penalized by this loss function.
+
+The parameter $C$ controls the trade-off between model complexity and penalties for prediction errors outside 
+the epsilon-insensitive region.
+
+SVR can also use kernel functions to capture nonlinear relationships between input variables. One of the kernels
+I investigated was the Radial Basis Function (RBF) kernel:
+
+\begin{equation}
+    K(\mathbf{x}_i,\mathbf{x}_j) =
+    \exp(-\gamma
+    \|\mathbf{x}_i-\mathbf{x}_j\|^2)
+\end{equation}
+
+where $\gamma$ controls the influence of individual training observations.
+
+I chose SVR because it lets me model nonlinear relationships and it can be effective on smaller datasets.
+
+I looked at both linear and RBF kernels during the hyperparameter tuning, along with different values of
+$C$, $\epsilon$, and $\gamma$ where applicable. 
+
+As I mentioned in the preprocessing section, the target variable was standardized during SVR training and
+then transformed back into dollar amounts before evaluation. 
 
 \subsection{Random Forest Regression}
 
+With Random Forest Regression (RFR), it has an ability to combine predictions from multiple decision trees, which 
+is helpful to this project. 
+
+Individual trees are trained using the bootstrap samples of the training dataset. RFR can use this idea but introduce 
+more randomness by considering a subset of features when it selects splits. 
+
+The final prediction is calculated by averaging the predictions produced by the individual trees:
+
+\begin{equation}
+    \hat{y} =
+    \frac{1}{B}\sum_{b=1}^{B}T_b(\mathbf{x})
+\end{equation}
+
+where $B$ is the number of trees and $T_b(\mathbf{x})$ represents the prediction produced by tree $b$.
+
+I chose RFR to investigate whether ensemble learning could improve prediction accuracy while retaining 
+the ability to capture nonlinear relationships and interactions between military service characteristics.
+
+I looked at the number of trees, maximum tree depth, minimum samples per leaf, and number of features considered at
+each split during hyperparameter tuning.
+
 \subsection{AdaBoost Regression}
+
+I implemented AdaBoost Regression to investigate whether boosting could improve the prediction of civilian earnings
+by focusing on veteran groups whose earnings were more difficult to predict. Unlike RFR, AdaBoost trains decision trees
+in order, prioritizing observations that previous trees predicted poorly. I included this model to compare the effectiveness
+of boosting and bagging on the same dataset. During hyperparameter tuning, I adjusted the number of estimators and the
+learning rate to determine which configuration produced the lowest mean absolute error.  
 
 \subsection{Evaluation Metrics}
 
+I chose three evaluation metrics to gauge our accurately each model predicted five-year median civilian earnings: Mean Absolute
+Error (MAE), Root Mean Squared Error (RMSE), and the coefficient of determination ($R^2$).
+
+\begin{equation}
+    MAE = \frac{1}{n}
+    \sum_{i=1}^{n}|y_i-\hat{y}_i|
+\end{equation}
+
+I chose MAE as the primary evaluation metric because it expresses the average absolute prediction errpr directly into dollars, which
+makes it easier for us to interpret in our context of veteran earnings. I also used it to select the best model configurations during
+hyperparameter tuning. 
+
+\begin{equation}
+    RMSE = \sqrt{\frac{1}{n}
+    \sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
+\end{equation}
+
+I included RMSE to identify models that may produce larger individual prediction errors, even when their average absolute error is low. 
+
+\begin{equation}
+    R^2 = 1 -
+    \frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
+    {\sum_{i=1}^{n}(y_i-\bar{y})^2}
+\end{equation}
+
+I also used $R^2$ to assess how effectively each model accounted for variation in civilian earnings across veteran groups. 
+
+In these equations, $n$ represents the number of evaluation records, $y_i$ represents the actual published median earnings,
+$\hat{y}_i$ represents the predicted earnings, and $\bar{y}$ represents the mean of the actual earnings values.
+
+I applied all three metrics consistently across the seven models in both the random and temporalthe seven models in both
+the random and temporal evaluation experiments to allow for direct performance comparisons.
+
 \subsection{Experimental Design}
+
+I implemented two evaluation strategies to investigate how well the models generalized to unseen veteran earning records. The
+first used a random train-test split, and the second evaluated the ability of the models to predict earnings for a later
+separation cohort. 
+
+\subsubsection{Random Held-Out Evaluation}
+
+I divided the cleaned dataset into an 80/20 training and testing split using a random seed of 42 for reproducability. I got the
+result of 204 training observations and 51 testing observations.
+
+I also had five-fold cross-validation and hyperparameter tuning performed using the training subset. The selected model
+configurations I then had trained on all 204 training observations and evaluaed on the 51 testing observations.
+
+This expermient was designed to determine how accurately the odels could predict unseen earnings records within the same
+historical dataset. I did see, though, that similar military service groups from different separation cohorts could appear
+in both subsets. 
+
+\subsubsection{Temporal Evaluation}
+
+I implemented a second evaluation strategy to see whether historical veteran earnings data could be used to predict earnings for a 
+later separation cohort. 
+
+Instead of randomly dividing the dataset, I used the 2004 and 2008 cohorts or training and the 2012 cohort for testing. 
+
+During the hyperparameter tuning, the models were trained on the 2004 cohort and validated on the 2008 cohort. After
+selecting the best configurations, the models were retrained using both cohorts and evaluated on the 2012 cohort. 
+
+I found that this resulted in 169 training observations and 86 testing observations. Although the complete dataset had
+previously been examined during exploratory analysis, the 2012 cohort was excluded from model fitting and hyperparameter
+tuning within the temporal experiment.
+
+This experiment allowed me to investigate whether the relationships learned from earlier separation cohorts stayed useful 
+when predicting civilian earnings for a later cohort. 
+
+\begin{table}[t]
+    \centering
+    \caption{Comparison of experimental evaluation
+    strategies.}
+    \label{tab:experimental_design}
+    \small
+    \begin{tabular}{lrr}
+        \toprule
+        Characteristic & Random & Temporal \\
+        \midrule
+        Training records & 204 & 169 \\
+        Testing records & 51 & 86 \\
+        Training percentage & 80.0\% & 66.3\% \\
+        Testing percentage & 20.0\% & 33.7\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Table~\ref{tab:experimental_design} summarizes the two evaluation strategies. Comparing their results let me to see how 
+predictive performance differed between random and chronological evaluation conditions.
 
 \section{Model Optimization}
 \label{sec:optimization}
