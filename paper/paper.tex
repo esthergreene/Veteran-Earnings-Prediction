@@ -1058,9 +1058,83 @@ hyperparameters.
 
 \subsection{Actual versus Predicted Earnings}
 
+I compared the actual and predicted earnings values for SVR and Random Forest to further investigate their performance under
+both evaluation strategies.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.85\textwidth]{actual_vs_predicted.png}
+    \caption{Actual versus predicted civilian earnings
+    for SVR and Random Forest under random and
+    temporal evaluation.}
+    \label{fig:actual_predicted}
+\end{figure*}
+
+As shown in Figure~\ref{fig:actual_predicted}, both models produced predictions that followed the actual earnings values 
+during random evaluation.
+
+The temporal evaluation had bigger variation, especially for SVR. Random Forest had closer agreement between actual 
+and predicted earnings overall, wich stays consistent with its stronger temporal evaluation results.
+
 \subsection{Residual Analysis}
 
+I calculated residuals by substracting predicted earnings from actual earnings to see whether the models would consistently
+overpredict or underpredict civilian earnings.
+
+\begin{equation}
+    e_i = y_i - \hat{y}_i
+\end{equation}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.85\textwidth]{residual_scatterplots.png}
+    \caption{Residuals for SVR and Random Forest
+    under both evaluation strategies.}
+    \label{fig:residual_scatterplots}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.85\textwidth]{residual_distributions.png}
+    \caption{Distribution of prediction residuals
+    under random and temporal evaluation.}
+    \label{fig:residual_distributions}
+\end{figure*}
+
+\begin{table}[t]
+    \centering
+    \caption{Mean prediction residuals in dollars.}
+    \label{tab:residual_results}
+    \small
+    \begin{tabular}{lrr}
+        \toprule
+        Model & Random & Temporal \\
+        \midrule
+        SVR & -581.09 & 2796.86 \\
+        Random Forest & -783.89 & 501.29 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+So we see in Table~\ref{tab:residual_results} that both models slightly overpredicted earnings on average during random evaluation.
+
+During the temporal evaluation, SVR underpredicted earnings for 62 of the 86 testing observations, with a mean residual of \$2,796.86.
+Random Forest showed less average prediction bias, with a mean residual of \$501.29.
+
+Figures~\ref{fig:residual_scatterplots} and \ref{fig:residual_distributions} also demonstrate larger residual variability during
+temporal evaluation for both models.
+
 \subsection{Interpretation of Results}
+
+So the results demonstrate that military service characteristics have helpful information for predicting group-level civilian earnings
+five years after separation.
+
+I found that pay grade is the most influential predictor, although retaining all four features produced the strongest validation performance.
+
+Even though SVR saw the highest predictive accuracy under random evaluation, Random Forest demonstrated stronger performance and lower average
+prediction bias when predicting earnings for a later cohort.
+
+I think that furtheer evaluation using additional cohorts would be helpful to establish long-term predictive reliability. 
 
 \section{Limitations}
 \label{sec:limitations}
