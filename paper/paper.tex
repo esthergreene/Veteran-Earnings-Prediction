@@ -898,15 +898,54 @@ metric doesn't necessarily mean performance is improved across the board.
 
 Based on these results, I selected the optimized SVR model for further investigation during feature analysis.
 
-Because the configuartions I selected during the validation results, their optimized scores do not represent independent estimates of generalization
+Because I selected the configuartions during the validation results, their optimized scores do not represent independent estimates of generalization
 performance. I assessed the configurations using the held-out evaluation procedure. 
 
 \section{Feature Analysis}
 \label{sec:features}
 
+After optimizing the SVR model, I looked into the contribution of each predictor to earnings prediction and whether removing any features could improve
+model performance. 
+
 \subsection{Permutation Importance}
 
+I performed permutation importance using five-fold cross-validation on the training subset, with 30 permutations per feature in each validation fold. I measured
+importance by the increase in MAE after randomly shuffling each feature.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{permutation_importance.png}
+    \caption{Permutation importance of the four
+    predictor variables using the optimized SVR model.}
+    \label{fig:permutation_importance}
+\end{figure}
+
+We can see in Figure~\ref{fig:permutation_importance}, that pay grade was the most influential predictor, with an average increase in MAE of \$8,581.28 when permuted.
+Military occupation ranked second, and then service branch and separation cohort third and fourth.
+
+This lines up with the patterns in the initial data analysis, especially the earnings differences between the two pay grade categories.
+
 \subsection{Feature Subset Analysis}
+
+I evaluated all 15 possible nonempty combinations of the four predictor variables using the optimized SVR configuration and the same five-fold cross-validation procedure.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{feature_subset_comparison.png}
+    \caption{Cross-validation MAE across all 15
+    predictor variable combinations.}
+    \label{fig:feature_subsets}
+\end{figure}
+
+In Figure~\ref{fig:feature_subsets}, we see a combination of all four predictors achieved the lowest mean validation MAE of \$2,977.87.
+
+Pay grade was the strongest individual predictor, getting an MAE of \$6,625.19. Every feature combination containing pay grade 
+outperformed every combination that excluded it.
+
+Separation cohort ranked lowest in permutation importance. If we removed it from the complete feature set, it increased MAE to \$3,894.38. 
+
+Based on all of this, I retained all four predictor variables for the final evaluation experiments. I used the same optimized SVR configuration across all feature subsets, 
+meaning individual subsets were not independently tuned.
 
 \section{Evaluation Results}
 \label{sec:results}
