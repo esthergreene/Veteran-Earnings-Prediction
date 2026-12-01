@@ -719,9 +719,187 @@ predictive performance differed between random and chronological evaluation cond
 \section{Model Optimization}
 \label{sec:optimization}
 
+I investigated whether the predictive performance of the regression models could be improved through hyperparameter tuning.
+Before making adjustments, I established an initial performance benchmark for each model using cross-validation.
+
 \subsection{Cross-Validation}
 
+I performed five-fold cross-validation using the 204 training observations from the random evaluation experiment. The same
+validation folds were used across all seven models to stay consistent.
+
+I calculated the mean and standardd deviation of each evaluation metric across the five folds to asses both predictive
+accuracy and consistency.
+
+\begin{table}[t]
+    \centering
+    \caption{Mean cross-validation results before
+    hyperparameter tuning.}
+    \label{tab:cross_validation}
+    \small
+    \begin{tabular}{lrrr}
+        \toprule
+        Model & MAE (\$) & RMSE (\$) & $R^2$ \\
+        \midrule
+        SVR & \textbf{3456.09} & \textbf{4679.12}
+            & \textbf{0.8736} \\
+        Random Forest & 3691.54 & 5056.52 & 0.8423 \\
+        Decision Tree & 4414.18 & 5942.62 & 0.7733 \\
+        Ridge & 4606.64 & 5997.27 & 0.7889 \\
+        Linear & 4621.87 & 6001.50 & 0.7879 \\
+        AdaBoost & 5221.49 & 6690.81 & 0.7399 \\
+        Dummy & 11595.44 & 13528.54 & -0.0368 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:cross_validation}, all six regression algorithms outperformed the Dummy Regressor, which means that
+the selected military service characteristics provided helpful information for predicting civilian earnings. 
+
+SVR achieved the strongest initial performance across all three evaluation metrics, followed by Random Forest. Both models
+outperformed Linear and Ridge Regression, meaning that nonlinear relationships may be important to our prediction goal.
+
+SVR also showed better consistency across the validation folds than DTR, with MAE standard deviations of \$337.96 and \$859.18.  
+
 \subsection{Hyperparameter Tuning}
+
+I implemented hyperparameter tuning using Scikit-learn's \texttt{GridSearchCV} to identify configurations that improved predictive accuracy.
+
+I chose Ridge Regression, DTR SVR, Random Forest, and AdaBoost for optimization. Linear Regression and the Dummy Regressor were retained
+without tuning as reference models. 
+
+I evaluated 167 hyperparameter configurations, resulting in 835 cross-validation fits. I used Mean absolute error to select the best 
+configuration for each model, without using the held-out testing subset for selection.
+
+\begin{table}[t]
+    \centering
+    \caption{Hyperparameter search space.}
+    \label{tab:hyperparameter_grid}
+    \small
+    \begin{tabular}{lp{0.48\columnwidth}}
+        \toprule
+        Model & Parameter Values \\
+        \midrule
+
+        Ridge &
+        $\alpha$: 0.01, 0.1, 1, 10, 100 \\
+
+        \midrule
+        Decision Tree &
+        Maximum depth: 3, 5, 10, None \newline
+        Minimum split: 2, 5, 10 \newline
+        Minimum leaf: 1, 2, 4 \\
+
+        \midrule
+        SVR &
+        Kernel: Linear, RBF \newline
+        $C$: 0.1, 1, 10, 100 \newline
+        $\epsilon$: 0.01, 0.1, 0.2 \newline
+        $\gamma$: scale, 0.01, 0.1, 1
+        (RBF only) \\
+
+        \midrule
+        Random Forest &
+        Estimators: 50, 100, 200 \newline
+        Maximum depth: 5, 10, None \newline
+        Minimum leaf: 1, 2, 4 \newline
+        Maximum features: 1.0, sqrt \\
+
+        \midrule
+        AdaBoost &
+        Estimators: 50, 100, 200 \newline
+        Learning rate: 0.01, 0.1, 0.5, 1 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The configurations presented in Table~\ref{tab:hyperparameter_grid} were selected to investigate different levels of model
+complexity, regularization, and ensemble size on the relatively small veteran earnings dataset.
+
+\begin{table}[t]
+    \centering
+    \caption{Selected hyperparameter configurations
+    for the random evaluation experiment.}
+    \label{tab:best_parameters}
+    \small
+    \begin{tabular}{lp{0.48\columnwidth}}
+        \toprule
+        Model & Selected Parameters \\
+        \midrule
+
+        Ridge &
+        $\alpha = 1$ \\
+
+        \midrule
+        Decision Tree &
+        Maximum depth: 10 \newline
+        Minimum split: 2 \newline
+        Minimum leaf: 1 \\
+
+        \midrule
+        SVR &
+        Kernel: RBF \newline
+        $C = 10$ \newline
+        $\epsilon = 0.1$ \newline
+        $\gamma = 0.1$ \\
+
+        \midrule
+        Random Forest &
+        Estimators: 50 \newline
+        Maximum depth: None \newline
+        Minimum leaf: 1 \newline
+        Maximum features: 1.0 \\
+
+        \midrule
+        AdaBoost &
+        Estimators: 200 \newline
+        Learning rate: 0.5 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Table~\ref{tab:best_parameters} presents the configurations that achieved the lowest mean validation MAE for each model.
+
+I found that the selected SVR configuration used the RBF kernel rather than the linear kernel, meaning that nonlinear
+relationships between military service characteristics may contribute to more accurate earnings predictions.
+
+\begin{table}[t]
+    \centering
+    \caption{Cross-validation MAE before and after
+    hyperparameter tuning.}
+    \label{tab:tuning_comparison}
+    \small
+    \begin{tabular}{lrrr}
+        \toprule
+        Model & Initial (\$) & Tuned (\$) & Reduction \\
+        \midrule
+        SVR & 3456.09 & 2977.87 & 13.84\% \\
+        Random Forest & 3691.54 & 3647.63 & 1.19\% \\
+        Decision Tree & 4414.18 & 4380.01 & 0.77\% \\
+        Ridge & 4606.64 & 4606.64 & 0.00\% \\
+        AdaBoost & 5221.49 & 5196.15 & 0.49\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+As we see in Table~\ref{tab:tuning_comparison}, SVR benefited the most from hyperparameter 
+tuning, with a 13.84\% reduction in mean validation MAE. 
+
+The optimized SVR model achieved an MAE of \$2,977.87, an RMSE of \$3,966.03, and an
+$R^2$ of 0.9077. Its MAE standard deviation also decreased from \$337.96 to \$111.20. So 
+this means we have greater consistency across the validation folds. 
+
+Random Forest, Decision Tree, and AdaBoost had small improvements in MAE. Ridge Regression had no improvement, I think due to
+its initial regularization strength was the best configuration. 
+
+AdaBoost had a reduction in MAE, its RMSE increased, and its $R^2$ decreased. I take this to mean that optimization of one evaluation
+metric doesn't necessarily mean performance is improved across the board. 
+
+Based on these results, I selected the optimized SVR model for further investigation during feature analysis.
+
+Because the configuartions I selected during the validation results, their optimized scores do not represent independent estimates of generalization
+performance. I assessed the configurations using the held-out evaluation procedure. 
 
 \section{Feature Analysis}
 \label{sec:features}
