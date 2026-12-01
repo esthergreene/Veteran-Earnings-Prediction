@@ -17,13 +17,24 @@
 
 \begin{abstract}
 
-% Abstract
+This project investigates the effectiveness of machine learning in predicting median civilian earnings five years after military separation.
+Using publicly available Veteran Employment Outcomes (VEO) data from the U.S. Census Bureau, I constructed a dataset of 255 group-level
+observations with four predictor variables: military occupation, pay grade, service branch, and separation cohort. 
+
+I implemented six regression models and compared these models against a basline using cross-validation, hyperparameter tuning, feature analysis, 
+and two evaluation strategies. Support Vector Regression (SVR) had the strongest random held-out evaluation performance, with a mean absolute
+error of \$2,331.66 and an $R^2$ of 0.9395. Random Forest resulted in the strongest temporal evaluation performance, with a mean absolute error 
+of \$3,641.24 and an $R^2$ of 0.8440.
+
+For feature analysis I found that pay grade was the most influential predictor, while retaining all four predictor variables resultedd in the
+strongest validation performance. These findings show us that the predictive value of military service characteristics for group-level civilian
+earnings and also highlights the importance of temporal evaluation when assessing generalizability to later separation cohorts.
 
 \end{abstract}
 
-\keywords{machine learning, regression, military veterans,
-civilian earnings, support vector regression, random forest,
-feature selection}
+\keywords{Machine Learning, Regression, Veteran Employment,
+Civilian Earnings, Support Vector Regression, Random Forest,
+Feature Selection, Temporal Evaluation}
 
 \maketitle
 
@@ -1161,7 +1172,7 @@ if results would differ.
 
 More research could maybe see alternative ensemble methods, more hyperparameter options, and also more feature selection techniques. This could improve predictive accuracy.
 
-In all, this project could be extended to predict civilian earnings at one, five, and ten years after military separation, giving us a broader understanding of veteran's longg-term economic outcomes.
+In all, this project could be extended to predict civilian earnings at one, five, and ten years after military separation, giving us a broader understanding of veteran's long-term economic outcomes.
 
 \section{Conclusion}
 \label{sec:conclusion}
