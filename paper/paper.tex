@@ -950,12 +950,108 @@ meaning individual subsets were not independently tuned.
 \section{Evaluation Results}
 \label{sec:results}
 
-
 \subsection{Random Held-Out Evaluation}
+
+I evaluated the selected model configurations using the 51 held-out testing observations from the random train-test split. 
+
+\begin{table}[t]
+    \centering
+    \caption{Final random held-out evaluation results.}
+    \label{tab:random_results}
+    \small
+    \begin{tabular}{lrrr}
+        \toprule
+        Model & MAE (\$) & RMSE (\$) & $R^2$ \\
+        \midrule
+        SVR & \textbf{2331.66} & \textbf{3068.37}
+            & \textbf{0.9395} \\
+        Random Forest & 2560.98 & 3296.96 & 0.9301 \\
+        Decision Tree & 3359.53 & 4389.81 & 0.8762 \\
+        AdaBoost & 3746.89 & 4674.67 & 0.8596 \\
+        Ridge & 3761.28 & 4660.25 & 0.8604 \\
+        Linear & 3814.45 & 4716.25 & 0.8571 \\
+        Dummy & 10408.04 & 12521.50 & -0.0075 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Table~\ref{tab:random_results} shows us that SVR had the strongest performance across all three evaluation metrics, and then Random Forest.
+
+SVR predicted group-level median civilian earnings with an average absolute error of \$2,331.66, representing a 77.60\% reduction in MAE 
+compared to the baseline. Its $R^2$ of 0.9395 shows us that that the model accounted for around 94\% of the variation in the testing 
+target values. 
 
 \subsection{Temporal Evaluation}
 
+For the temporal experiment, I selected hyperparameters by training on the 2004 cohort and validating on the 2008 cohort.  Random Forest achieved
+the lowest validation MAE of \$3,641.51.
+
+I then had the models retrained using the combined 2004 aand 2008 cohorts and evaluated on the 86 observations from the 2012 cohort. 
+
+\begin{table}[t]
+    \centering
+    \caption{Final temporal evaluation results.}
+    \label{tab:temporal_results}
+    \small
+    \begin{tabular}{lrrr}
+        \toprule
+        Model & MAE (\$) & RMSE (\$) & $R^2$ \\
+        \midrule
+        Random Forest & \textbf{3641.24} & \textbf{4638.79}
+            & \textbf{0.8440} \\
+        Decision Tree & 3879.07 & 4975.28 & 0.8205 \\
+        SVR & 4340.15 & 5487.44 & 0.7817 \\
+        AdaBoost & 5129.64 & 6545.87 & 0.6893 \\
+        Ridge & 5333.83 & 6794.09 & 0.6653 \\
+        Linear & 5341.81 & 6804.04 & 0.6643 \\
+        Dummy & 9700.19 & 11746.98 & -0.0006 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+So unlike the random evaluation, Random Forest achieved the strongest temporal performance across all three metrics, which we can see in 
+Table~\ref{tab:temporal_results}.
+
+Random Forest had an MAE of \$3,641.24 and an $R^2$ of 0.8440, reducing prediction error by 62.46\% compared to the baseline. All six
+regression algorithms were able to outperform the baseline when predicting earnings for the later separation cohort. 
+
 \subsection{Model Comparison}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{final_mae_comparison.png}
+    \caption{Comparison of MAE across the random
+    and temporal evaluation experiments.}
+    \label{fig:mae_comparison}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{final_rmse_comparison.png}
+    \caption{Comparison of RMSE across the random
+    and temporal evaluation experiments.}
+    \label{fig:rmse_comparison}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{final_r2_comparison.png}
+    \caption{Comparison of $R^2$ across the random
+    and temporal evaluation experiments.}
+    \label{fig:r2_comparison}
+\end{figure}
+
+Figures~\ref{fig:mae_comparison}, \ref{fig:rmse_comparison}, and \ref{fig:r2_comparison} shows us the differences in performance 
+between the two experiments.
+
+All six regression algorithms experienced increased prediction error under temporal evaluation. SVR showed the largest relative
+increase in MAE, while DTR demonstrated the smallest.
+
+Although SVR was the strongest model under random evaluation, Random Forest was more effective at predicting earnings for the
+later separation cohort.
+
+I think something also to be considered when comparing the two experiments is testing size, testing observations, and selected
+hyperparameters.
 
 \section{Results Analysis}
 \label{sec:analysis}
