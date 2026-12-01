@@ -1139,6 +1139,17 @@ I think that furtheer evaluation using additional cohorts would be helpful to es
 \section{Limitations}
 \label{sec:limitations}
 
+I had two choices for largest limitation of this project: I found that the primary limitation of this projects is the use of aggregated data rather than individual veteran records. The reason for this is
+because the models predit group-level median earnings and can't account for individual circumstances like education,
+geographic location, civilian occupation, or employment history.
+
+Data availability was a very close second. The analysis was limited to 255 observations across three separate cohorts. The limited number of separation cohorts restricted temporal validation to a single
+chronological validation split. Even with the 2012 cohort being excluded from the temporal model training and tuning, it was included in the earlier exploratory analysis. Because of this, the temporal
+experiment should be interpreted as a retrospective evaluation rather than a completely independent prospective test.
+
+The identified relationships between military service characteristics and civilian earnings show predictive associations rather than causual relationships. I would need more evaluation and a lot more data 
+before applying these models to future veteran populations. 
+
 \section{Future Work}
 \label{sec:future}
 
